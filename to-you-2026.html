@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1222">
+<title>致你 · 2026 年的最后一封信</title>
+<style>
+:root{
+  --night:#0d1222;
+  --night-2:#151b31;
+  --night-3:#1d233d;
+  --gold:#e9c98f;
+  --gold-soft:#f5e2bd;
+  --gold-dim:rgba(233,201,143,.42);
+  --cream:#fbf5e9;
+  --ink:#3c3027;
+  --ink-soft:#6d5c4c;
+  --rose:#e5a99c;
+  --sage:#a9c2af;
+  --line:rgba(233,201,143,.22);
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",Georgia,serif;
+  --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--night);
+  color:var(--cream);
+  font-family:var(--serif);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer}
+::selection{background:rgba(233,201,143,.35);color:#fff}
+
+#starCanvas{
+  position:fixed;inset:0;width:100%;height:100%;
+  z-index:0;pointer-events:none;
+  transition:opacity .9s ease;
+}
+body.on-paper #starCanvas{opacity:.13}
+
+#progress{
+  position:fixed;top:0;left:0;height:2px;width:0;
+  background:linear-gradient(90deg,var(--gold),var(--rose));
+  z-index:60;transition:width .12s linear;
+}
+#dots{
+  position:fixed;right:14px;top:50%;transform:translateY(-50%);
+  z-index:55;display:flex;flex-direction:column;gap:14px;align-items:center;
+}
+#dots button{
+  width:8px;height:8px;padding:0;border-radius:50%;
+  border:1px solid var(--gold-dim);background:transparent;
+  transition:all .3s ease;position:relative;
+}
+#dots button.active{background:var(--gold);box-shadow:0 0 12px var(--gold);transform:scale(1.35)}
+#dots button::after{
+  content:attr(data-label);position:absolute;right:20px;top:50%;transform:translateY(-50%);
+  font:11px/1 var(--sans);color:var(--gold-soft);white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+#dots button:hover::after{opacity:1}
+body.on-paper #dots button{border-color:rgba(108,86,62,.45)}
+body.on-paper #dots button.active{background:#a97c46;box-shadow:0 0 10px rgba(169,124,70,.5)}
+
+.scene{
+  position:relative;z-index:1;
+  min-height:100svh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:96px 22px 110px;
+  overflow:hidden;
+}
+.wrap{width:min(100%,760px);margin:0 auto}
+.eyebrow{
+  font:500 11px/1.6 var(--sans);letter-spacing:.26em;
+  color:var(--gold);text-transform:uppercase;text-align:center;
+  margin:0 0 18px;opacity:.9;
+}
+h1,h2,h3{font-weight:400;margin:0}
+h2{
+  font-size:clamp(24px,4.2vw,34px);line-height:1.5;
+  text-align:center;letter-spacing:.04em;color:var(--cream);
+}
+.sub{
+  text-align:center;font-size:14px;line-height:1.9;
+  color:rgba(251,245,233,.62);margin:16px auto 0;max-width:34em;
+}
+.divider{
+  width:56px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);
+  margin:28px auto;
+}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- Scene 0 · Envelope ---------- */
+.hero{background:radial-gradient(ellipse at 50% 42%,rgba(42,49,86,.55),transparent 62%)}
+.hero-inner{text-align:center;display:flex;flex-direction:column;align-items:center}
+.hero-title{
+  font-size:clamp(30px,6vw,52px);letter-spacing:.14em;line-height:1.35;
+  background:linear-gradient(180deg,#fff7e6,var(--gold));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  margin-bottom:10px;
+}
+.hero-year{
+  font:400 13px/1 var(--sans);letter-spacing:.42em;color:var(--gold-dim);
+  margin:0 0 46px;
+}
+.envelope{
+  position:relative;width:min(84vw,340px);aspect-ratio:1.52;
+  background:linear-gradient(155deg,#f4e7cf,#e5d1ad);
+  border-radius:5px;box-shadow:0 28px 70px rgba(0,0,0,.45),0 0 60px rgba(233,201,143,.12);
+  cursor:pointer;border:0;padding:0;transition:transform .5s cubic-bezier(.2,.8,.2,1);
+  outline:none;
+}
+.envelope:hover{transform:translateY(-6px) rotate(-.6deg)}
+.envelope::before{
+  content:"";position:absolute;inset:0;border-radius:5px;
+  background:linear-gradient(160deg,rgba(255,255,255,.35),transparent 45%);
+  pointer-events:none;
+}
+.env-flap{
+  position:absolute;left:0;top:0;width:100%;height:60%;
+  background:linear-gradient(180deg,#ebd9b8,#dfc8a0);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  transform-origin:top center;transition:transform .8s cubic-bezier(.4,0,.2,1),z-index .8s;
+  z-index:3;box-shadow:0 2px 8px rgba(80,55,30,.12);
+}
+.env-letter{
+  position:absolute;left:8%;right:8%;top:12%;height:78%;
+  background:linear-gradient(180deg,#fffcf5,#f6ebd6);
+  border-radius:2px;z-index:2;
+  box-shadow:0 4px 18px rgba(60,40,20,.12);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--ink);font-size:16px;letter-spacing:.18em;
+  opacity:0;
+  transition:transform .9s cubic-bezier(.2,.8,.2,1) .2s,opacity .5s ease .35s;
+}
+.env-letter small{display:block;font:11px/1 var(--sans);letter-spacing:.2em;color:#9d876b;margin-top:10px}
+.seal{
+  position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);
+  width:58px;height:58px;border-radius:50%;z-index:4;
+  background:radial-gradient(circle at 35% 30%,#c96f63,#933f39);
+  box-shadow:0 4px 14px rgba(80,20,20,.4),inset 0 0 0 3px rgba(255,230,210,.22);
+  display:flex;align-items:center;justify-content:center;
+  color:#fbe7d8;font:600 13px/1 var(--sans);letter-spacing:.08em;
+  transition:opacity .35s,transform .35s;
+}
+.envelope.opened .env-flap{transform:rotateX(180deg);z-index:1}
+.envelope.opened .env-letter{transform:translateY(-46%);opacity:1}
+.envelope.opened .seal{opacity:0;transform:translate(-50%,-50%) scale(.4)}
+.env-hint{margin-top:32px;font:12px/1 var(--sans);letter-spacing:.24em;color:var(--gold-dim);animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.45}50%{opacity:1}}
+.hero-after{display:none;margin-top:38px;max-width:30em;animation:fadeUp 1s ease both}
+.hero-after.show{display:block}
+.hero-after p{font-size:15px;line-height:2.1;color:rgba(251,245,233,.78);margin:0 0 18px}
+.scroll-cue{font:11px/1 var(--sans);letter-spacing:.22em;color:var(--gold);opacity:.85}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ---------- Shared controls ---------- */
+.soft-btn{
+  background:rgba(233,201,143,.09);color:var(--gold-soft);
+  border:1px solid var(--gold-dim);border-radius:999px;
+  padding:11px 24px;font:13px/1 var(--sans);letter-spacing:.12em;
+  transition:all .3s ease;
+}
+.soft-btn:hover{background:rgba(233,201,143,.18);border-color:var(--gold)}
+.soft-btn:disabled{opacity:.42;cursor:not-allowed}
+.primary-btn{
+  background:linear-gradient(120deg,var(--gold),#d7ab6d);
+  color:#241a11;border:0;border-radius:999px;
+  padding:13px 30px;font:600 13px/1 var(--sans);letter-spacing:.14em;
+  box-shadow:0 10px 30px rgba(233,201,143,.2);
+  transition:transform .3s,box-shadow .3s,opacity .3s;
+}
+.primary-btn:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(233,201,143,.32)}
+.primary-btn:disabled{opacity:.35;transform:none;box-shadow:none;cursor:not-allowed}
+
+/* ---------- Scene 1 · Animal & Zodiac ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:34px auto 0;max-width:640px}
+.chip{
+  border:1px solid rgba(233,201,143,.28);background:rgba(255,255,255,.03);
+  color:rgba(251,245,233,.76);border-radius:999px;
+  padding:10px 16px;font:13px/1.4 var(--sans);letter-spacing:.02em;
+  transition:all .3s ease;
+}
+.chip:hover{border-color:var(--gold-dim);color:var(--cream)}
+.chip.on{
+  background:rgba(233,201,143,.16);border-color:var(--gold);
+  color:var(--gold-soft);box-shadow:0 0 22px rgba(233,201,143,.14);
+}
+.choose-note{text-align:center;font:12px/1 var(--sans);color:var(--gold-dim);margin:18px 0 0;min-height:16px}
+.orbit-stage{position:relative;height:250px;margin:26px auto 0;max-width:520px;display:flex;align-items:center;justify-content:center}
+#orbitSvg{width:100%;height:100%;overflow:visible}
+.orbit-line{fill:none;stroke:var(--gold);stroke-width:1.2;opacity:0;transition:opacity 1s ease;stroke-dasharray:600;stroke-dashoffset:600}
+.orbit-stage.lit .orbit-line{opacity:.7;animation:draw 1.8s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.orbit-dot{fill:var(--gold-soft);opacity:0;transition:opacity .6s ease,transform .6s ease;transform-box:fill-box;transform-origin:center}
+.orbit-stage.lit .orbit-dot{opacity:1;animation:twinkle 3.2s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.5;transform:scale(.85)}to{opacity:1;transform:scale(1.25)}}
+.zodiac-reveal{
+  display:none;text-align:center;margin-top:14px;
+  padding:28px 26px 30px;border:1px solid var(--line);border-radius:14px;
+  background:linear-gradient(180deg,rgba(233,201,143,.07),rgba(233,201,143,.02));
+  animation:fadeUp 1s ease both;
+}
+.zodiac-reveal.show{display:block}
+.cat-art{width:186px;height:186px;margin:0 auto 6px;display:block}
+.zodiac-name{font-size:clamp(22px,3.6vw,29px);letter-spacing:.12em;color:var(--gold-soft)}
+.zodiac-latin{font:11px/1 var(--sans);letter-spacing:.3em;color:var(--gold-dim);margin:10px 0 20px;text-transform:uppercase}
+.zodiac-text{font-size:15px;line-height:2.1;color:rgba(251,245,233,.8);max-width:32em;margin:0 auto;text-align:left}
+.zodiac-text em{font-style:normal;color:var(--gold-soft)}
+
+/* ---------- Scene 2 · Seven Stars ---------- */
+.sky-board{
+  position:relative;margin:34px auto 0;width:min(100%,660px);
+  aspect-ratio:1.62;min-height:300px;
+  border:1px solid var(--line);border-radius:18px;
+  background:radial-gradient(ellipse at 50% 50%,rgba(45,53,94,.55),rgba(13,18,34,.72));
+}
+#skySvg{position:absolute;inset:0;width:100%;height:100%}
+.sky-link{stroke:var(--gold);stroke-width:1;opacity:.18;fill:none;stroke-dasharray:4 5}
+.sky-link.active{opacity:.72;animation:linkGlow 1s ease}
+@keyframes linkGlow{from{opacity:.2}to{opacity:.72}}
+.star-btn{
+  position:absolute;transform:translate(-50%,-50%);
+  width:38px;height:38px;border:0;background:transparent;padding:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.star-btn .glyph{
+  width:14px;height:14px;background:rgba(233,201,143,.34);
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 92%,50% 70%,21% 92%,32% 57%,2% 35%,39% 35%);
+  transition:all .4s ease;
+}
+.star-btn:hover .glyph{transform:scale(1.45);background:var(--gold-soft)}
+.star-btn.visited .glyph{background:var(--gold);box-shadow:0 0 20px var(--gold);transform:scale(1.25)}
+.star-btn.current .glyph{background:#fff4dc;transform:scale(1.65);filter:drop-shadow(0 0 12px var(--gold))}
+.star-btn .num{
+  position:absolute;bottom:-14px;font:10px/1 var(--sans);letter-spacing:.1em;
+  color:var(--gold-dim);white-space:nowrap;
+}
+.star-card{
+  margin:22px auto 0;max-width:600px;min-height:190px;
+  padding:24px 26px;border:1px solid var(--line);border-radius:14px;
+  background:rgba(255,255,255,.03);text-align:left;
+  transition:opacity .35s,transform .35s;
+}
+.star-card.swap{opacity:0;transform:translateY(8px)}
+.star-card .kicker{font:11px/1 var(--sans);letter-spacing:.24em;color:var(--gold-dim)}
+.star-card h3{font-size:22px;letter-spacing:.1em;color:var(--gold-soft);margin:12px 0 12px}
+.star-card p{font-size:14.5px;line-height:2;color:rgba(251,245,233,.8);margin:0 0 12px}
+.star-card .proof{
+  font:12px/1.7 var(--sans);color:rgba(233,201,143,.72);
+  border-left:2px solid var(--gold-dim);padding-left:12px;
+}
+.seventh{
+  display:none;margin:20px auto 0;max-width:600px;padding:18px 22px;
+  border-radius:12px;border:1px solid rgba(229,169,156,.4);
+  background:rgba(229,169,156,.08);text-align:center;
+  font-size:14px;line-height:1.9;color:#f5d6ce;
+  animation:fadeUp .8s ease both;
+}
+.seventh.show{display:block}
+.seventh strong{color:#ffe6dd;font-weight:600}
+
+/* ---------- Scene 3 · Hard truths ---------- */
+.truth-gate{text-align:center;margin:28px auto 0}
+.switch{
+  display:inline-flex;align-items:center;gap:12px;
+  border:1px solid var(--line);border-radius:999px;padding:8px 10px 8px 18px;
+  background:rgba(255,255,255,.03);color:rgba(251,245,233,.75);
+  font:13px/1 var(--sans);letter-spacing:.08em;
+}
+.switch .track{
+  width:44px;height:24px;border-radius:999px;background:rgba(255,255,255,.12);
+  position:relative;transition:background .3s;
+}
+.switch .knob{
+  position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+  background:var(--cream);transition:transform .3s;
+}
+.switch.on .track{background:var(--rose)}
+.switch.on .knob{transform:translateX(20px)}
+.truth-list{display:none;grid:1fr;gap:16px;margin:26px auto 0;max-width:640px;opacity:0;transition:opacity .6s}
+.truth-list.show{display:grid;opacity:1}
+.flip{
+  perspective:1000px;height:118px;cursor:pointer;
+}
+.flip-inner{
+  position:relative;width:100%;height:100%;
+  transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.8,.2,1);
+}
+.flip.open .flip-inner{transform:rotateY(180deg)}
+.flip-face{
+  position:absolute;inset:0;border-radius:12px;padding:22px 24px;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.flip-front{
+  border:1px solid var(--line);background:rgba(233,201,143,.05);
+  align-items:center;text-align:center;
+}
+.flip-front .idx{font:11px/1 var(--sans);letter-spacing:.24em;color:var(--gold-dim);margin-bottom:10px}
+.flip-front .ask{font-size:16px;letter-spacing:.08em;color:var(--gold-soft)}
+.flip-front .tap{font:11px/1 var(--sans);color:rgba(251,245,233,.42);margin-top:12px;letter-spacing:.14em}
+.flip-back{
+  transform:rotateY(180deg);text-align:left;
+  border:1px solid rgba(229,169,156,.35);
+  background:linear-gradient(145deg,rgba(229,169,156,.12),rgba(20,25,44,.9));
+}
+.flip-back h4{margin:0 0 8px;font:500 12px/1 var(--sans);letter-spacing:.14em;color:var(--rose)}
+.flip-back p{margin:0;font-size:14px;line-height:1.9;color:rgba(251,245,233,.86)}
+.truth-after{
+  display:none;text-align:center;margin:26px auto 0;max-width:34em;
+  font-size:14px;line-height:2;color:rgba(251,245,233,.68);
+}
+.truth-after.show{display:block}
+.truth-after em{font-style:normal;color:var(--gold-soft)}
+
+/* ---------- Scene 4 · Paper Letter ---------- */
+.paper-scene{
+  background:linear-gradient(180deg,#171c30 0%,#1b1d2c 48px,#e9dcc4 49px,#f2e8d6 100%);
+  color:var(--ink);padding-top:130px;
+}
+.paper-scene::before{
+  content:"";position:absolute;left:0;right:0;top:49px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(233,201,143,.6),transparent);
+}
+.paper-scene .eyebrow{color:#a07c4a}
+.paper-scene h2{color:#3a2c20}
+.paper-scene .sub{color:#7c6853}
+.sheet{
+  width:min(100%,720px);margin:44px auto 0;position:relative;
+  background:linear-gradient(175deg,#fffaf0,#faf1df);
+  border-radius:3px;padding:clamp(30px,6vw,66px) clamp(24px,6vw,66px) clamp(40px,7vw,72px);
+  box-shadow:0 24px 70px rgba(58,40,22,.18),0 0 0 1px rgba(160,124,74,.14);
+}
+.sheet::before{
+  content:"";position:absolute;inset:14px;border:1px solid rgba(160,124,74,.16);
+  pointer-events:none;border-radius:2px;
+}
+.sheet::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:5px;
+  background:linear-gradient(90deg,#b78a5d,#e7c999,#b78a5d);opacity:.6;
+}
+.databar{
+  display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center;
+  padding:0 6px 30px;margin-bottom:34px;
+  border-bottom:1px dashed rgba(160,124,74,.32);
+  font:12px/1.6 var(--sans);color:#9a7f5e;letter-spacing:.06em;
+}
+.databar b{font-weight:600;color:#7d5c38;font-size:15px;margin-right:4px;font-family:var(--serif)}
+.letter p{
+  font-size:clamp(15px,2.1vw,16.5px);line-height:2.25;
+  color:var(--ink);margin:0 0 1.35em;letter-spacing:.025em;
+  text-align:justify;
+}
+.letter p.salute{font-size:18px;letter-spacing:.08em;margin-bottom:1.8em}
+.letter .pull{
+  margin:2.2em 0;padding:16px 0 16px 22px;
+  border-left:3px solid #c69763;
+  font-size:clamp(17px,2.6vw,20px);line-height:1.85;
+  color:#6d4726;letter-spacing:.04em;
+}
+.letter .marg{
+  display:inline-block;margin-left:6px;vertical-align:middle;
+  width:20px;height:20px;border-radius:50%;
+  border:1px solid #c7a478;background:#f5e6cb;color:#8a6339;
+  font:600 11px/18px var(--sans);text-align:center;cursor:pointer;
+  transition:all .25s;
+}
+.letter .marg:hover{background:#c69763;color:#fffaf0}
+.marg-note{
+  display:none;margin:-.6em 0 1.6em;padding:12px 16px;border-radius:8px;
+  background:rgba(198,151,99,.1);border:1px dashed rgba(198,151,99,.45);
+  font:13px/1.85 var(--sans);color:#7c5b3a;
+}
+.marg-note.show{display:block;animation:fadeUp .4s ease both}
+.sign{
+  margin-top:3em;text-align:right;line-height:2.1;
+  font-size:15px;color:#6d5034;letter-spacing:.08em;
+}
+.sign .sig-name{
+  display:block;font-size:20px;letter-spacing:.18em;color:#8f5c2c;margin:6px 0 0;
+}
+.paper-foot{
+  text-align:center;margin:34px auto 0;font:12px/1 var(--sans);
+  color:#9a7f5e;letter-spacing:.2em;
+}
+
+/* ---------- Scene 5 · Reply & Closing ---------- */
+.closing{
+  background:radial-gradient(ellipse at 50% 25%,rgba(45,52,92,.6),var(--night) 68%);
+}
+.reply-box{
+  margin:34px auto 0;max-width:560px;
+  border:1px solid var(--line);border-radius:16px;padding:26px;
+  background:rgba(255,255,255,.03);text-align:center;
+}
+.reply-box label{display:block;font:12px/1.7 var(--sans);letter-spacing:.14em;color:var(--gold-dim);margin-bottom:14px}
+#reply{
+  width:100%;min-height:96px;resize:vertical;
+  background:rgba(13,18,34,.6);border:1px solid rgba(233,201,143,.24);
+  border-radius:10px;padding:14px 16px;color:var(--cream);
+  font:14.5px/1.9 var(--serif);outline:none;
+}
+#reply:focus{border-color:var(--gold)}
+#reply::placeholder{color:rgba(251,245,233,.32)}
+.reply-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.reply-status{font:12px/1.6 var(--sans);color:var(--gold-dim);margin:14px 0 0;min-height:18px}
+.sky-release{
+  position:relative;height:120px;margin:8px auto 0;max-width:560px;overflow:hidden;
+}
+.fly-star{
+  position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  color:var(--gold-soft);font-size:26px;opacity:0;
+}
+.fly-star.go{animation:fly 2.6s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes fly{
+  0%{opacity:0;transform:translate(-50%,20px) scale(.5)}
+  20%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-110px) scale(1.5)}
+}
+.lotus{
+  margin-top:26px;display:flex;flex-direction:column;align-items:center;gap:14px;
+}
+.slip{
+  width:min(100%,500px);min-height:82px;padding:20px 24px;
+  border:1px solid var(--line);border-radius:12px;
+  background:linear-gradient(135deg,rgba(233,201,143,.09),rgba(229,169,156,.05));
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:15.5px;line-height:1.9;color:var(--gold-soft);
+  transition:opacity .3s;
+}
+.final-wish{
+  margin:52px auto 0;max-width:34em;text-align:center;
+  font-size:clamp(16px,2.6vw,19px);line-height:2.15;
+  color:rgba(251,245,233,.86);letter-spacing:.04em;
+}
+.final-wish .accent{color:var(--gold-soft)}
+.end-mark{
+  margin:36px auto 0;font:11px/1 var(--sans);letter-spacing:.34em;
+  color:var(--gold-dim);text-align:center;
+}
+.print-btn{
+  margin-top:20px;background:transparent;border:1px solid var(--line);
+  color:var(--gold-dim);border-radius:999px;padding:9px 18px;
+  font:11px/1 var(--sans);letter-spacing:.16em;
+}
+.print-btn:hover{border-color:var(--gold);color:var(--gold-soft)}
+
+@media (max-width:600px){
+  .scene{padding:80px 18px 92px}
+  #dots{right:8px;gap:11px}
+  .sky-board{aspect-ratio:auto;height:330px;min-height:0}
+  .star-btn .num{font-size:9px;bottom:-13px}
+  .star-card{padding:20px 18px;min-height:210px}
+  .flip{height:150px}
+  .flip-back{padding:16px 18px}
+  .flip-back p{font-size:13px;line-height:1.75}
+  .letter p{text-align:left}
+  .sheet{padding:34px 22px 44px}
+  .envelope{width:min(86vw,300px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+@media print{
+  #starCanvas,#progress,#dots,.hero,.scene:not(.paper-scene),.reply-box,.lotus,.print-btn{display:none!important}
+  body{background:#fff;color:#000}
+  .paper-scene{min-height:0;background:#fff;padding:0}
+  .sheet{box-shadow:none;background:#fff;max-width:none;margin:0;padding:0}
+  .sheet::before,.sheet::after{display:none}
+  .reveal{opacity:1;transform:none}
+  .marg,.marg-note{display:none!important}
+  .letter p{color:#000}
+}
+</style>
+</head>
+<body>
+<canvas id="starCanvas"></canvas>
+<div id="progress"></div>
+<nav id="dots" aria-label="章节导航">
+  <button data-go="s0" data-label="拆开 2026" class="active"></button>
+  <button data-go="s1" data-label="你的星象"></button>
+  <button data-go="s2" data-label="七颗星"></button>
+  <button data-go="s3" data-label="真话"></button>
+  <button data-go="s4" data-label="信"></button>
+  <button data-go="s5" data-label="回信"></button>
+</nav>
+
+<!-- 0 · HERO -->
+<section class="scene hero" id="s0">
+  <div class="hero-inner">
+    <p class="eyebrow">A letter written across 2026</p>
+    <h1 class="hero-title">致 你</h1>
+    <p class="hero-year">2026 · 最后一夜</p>
+    <button class="envelope" id="envelope" aria-label="拆开这封信">
+      <span class="env-letter">给这一年里的你<small>WorkBuddy 亲启 · 不谈工作</small></span>
+      <span class="env-flap"></span>
+      <span class="seal">2026</span>
+    </button>
+    <p class="env-hint" id="envHint">轻触封蜡，拆开这封信</p>
+    <div class="hero-after" id="heroAfter">
+      <p>这一年我翻过 39 次对话、176 页笔记，替你记下 321 行「关于你」。现在不想复盘任何事，只想说说：我眼里的你，到底是个什么样的人。</p>
+      <p class="scroll-cue">向下 ↓　先看看我给你画的一幅星象</p>
+    </div>
+  </div>
+</section>
+
+<!-- 1 · ANIMAL / ZODIAC -->
+<section class="scene" id="s1">
+  <div class="wrap">
+    <p class="eyebrow reveal">Chapter I · 如果把这一年的你，交给一种动物</p>
+    <h2 class="reveal">我先不揭晓，<br>你先替我认领几个瞬间</h2>
+    <p class="sub reveal">不用想得太认真，凭直觉点亮就好。你选的每一条，我都认得。</p>
+    <div class="chips reveal" id="chips">
+      <button class="chip" data-k="a">别人替我改了一个字，我一眼就看出来</button>
+      <button class="chip" data-k="b">越到深夜，反而越清醒、越不肯放过自己</button>
+      <button class="chip" data-k="c">有些东西不许别人碰，碰了我会立刻炸毛</button>
+      <button class="chip" data-k="d">心里挺软的，但不太愿意让人看见</button>
+    </div>
+    <p class="choose-note" id="chooseNote">点亮 1 条即可揭晓 · 全点亮会有另一句话</p>
+    <div style="text-align:center;margin-top:20px" class="reveal">
+      <button class="primary-btn" id="revealZodiac" disabled>点亮我的星象 ✦</button>
+    </div>
+    <div class="orbit-stage" id="orbitStage" aria-hidden="true">
+      <svg id="orbitSvg" viewBox="0 0 520 250">
+        <circle cx="260" cy="125" r="105" fill="none" stroke="rgba(233,201,143,.13)" stroke-dasharray="3 7"/>
+        <circle cx="260" cy="125" r="66" fill="none" stroke="rgba(233,201,143,.09)"/>
+        <path class="orbit-line" d="M110,175 L178,72 L260,125 L342,58 L410,165 L260,125 L315,205 L110,175"/>
+        <circle class="orbit-dot" cx="110" cy="175" r="3.5" style="animation-delay:.1s"/>
+        <circle class="orbit-dot" cx="178" cy="72" r="3" style="animation-delay:.5s"/>
+        <circle class="orbit-dot" cx="260" cy="125" r="5" style="animation-delay:.2s"/>
+        <circle class="orbit-dot" cx="342" cy="58" r="3" style="animation-delay:.8s"/>
+        <circle class="orbit-dot" cx="410" cy="165" r="3.5" style="animation-delay:.4s"/>
+        <circle class="orbit-dot" cx="315" cy="205" r="3" style="animation-delay:.7s"/>
+      </svg>
+    </div>
+    <div class="zodiac-reveal" id="zodiacReveal">
+      <svg class="cat-art" viewBox="0 0 200 200" aria-label="守夜的猫">
+        <defs>
+          <radialGradient id="catGlow"><stop offset="0%" stop-color="#e9c98f" stop-opacity=".28"/><stop offset="100%" stop-color="#e9c98f" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="100" cy="104" r="86" fill="url(#catGlow)"/>
+        <!-- 星 -->
+        <path d="M156 34 l2.4 6 6.2 2.2 -6.2 2.2 -2.4 6 -2.4 -6 -6.2 -2.2 6.2 -2.2z" fill="#e9c98f" opacity=".85"/>
+        <path d="M38 54 l1.6 4 4 1.4 -4 1.4 -1.6 4 -1.6 -4 -4 -1.4 4 -1.4z" fill="#e9c98f" opacity=".55"/>
+        <!-- 猫身：坐姿线描 -->
+        <path d="M72 160 C64 146 64 124 70 108 C74 96 82 90 100 90 C118 90 126 96 130 108 C136 124 136 146 128 160" fill="none" stroke="#f0d6a4" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- 尾巴 -->
+        <path d="M128 158 C150 160 162 148 158 134 C155 124 145 122 141 129 C138 134 142 140 147 138" fill="none" stroke="#f0d6a4" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- 头 -->
+        <path d="M74 88 C74 66 84 52 100 52 C116 52 126 66 126 88 C126 101 114 109 100 109 C86 109 74 101 74 88 Z" fill="rgba(233,201,143,.06)" stroke="#f5e2bd" stroke-width="2.2" stroke-linejoin="round"/>
+        <!-- 耳 -->
+        <path d="M79 68 L76 43 L94 55 M121 68 L124 43 L106 55" fill="none" stroke="#f5e2bd" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <!-- 眼（半眯，清醒） -->
+        <path d="M85 81 Q91 77 97 81 M103 81 Q109 77 115 81" fill="none" stroke="#f5e2bd" stroke-width="2" stroke-linecap="round"/>
+        <!-- 鼻与须 -->
+        <path d="M98 91 L102 91 L100 94 Z" fill="#e5a99c"/>
+        <path d="M97 95 Q100 98 103 95" fill="none" stroke="#f5e2bd" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M82 93 L68 90 M82 97 L69 99 M118 93 L132 90 M118 97 L131 99" stroke="#f0d6a4" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
+        <!-- 前爪与地面 -->
+        <path d="M86 160 Q86 153 92 153 Q98 153 98 160 M102 160 Q102 153 108 153 Q114 153 114 160" fill="none" stroke="#f0d6a4" stroke-width="1.8"/>
+        <path d="M52 162 Q100 168 148 162" fill="none" stroke="rgba(233,201,143,.35)" stroke-width="1.2" stroke-linecap="round"/>
+        <!-- 守着的小物件：一张纸、一枚印 -->
+        <rect x="47" y="139" width="15" height="19" rx="1.5" transform="rotate(-9 54 148)" fill="none" stroke="rgba(233,201,143,.55)" stroke-width="1.2"/>
+        <path d="M50 145 l8 -1 M50 149 l6 -1" stroke="rgba(233,201,143,.45)" stroke-width="1"/>
+      </svg>
+      <h3 class="zodiac-name">守 夜 猫 座</h3>
+      <p class="zodiac-latin">Custos Noctis · 2026 私人星象</p>
+      <div class="zodiac-text" id="zodiacText"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · SEVEN STARS -->
+<section class="scene" id="s2">
+  <div class="wrap">
+    <p class="eyebrow reveal">Chapter II · 我在你身上看见的星</p>
+    <h2 class="reveal">七颗星，七件你大概<br>自己都没细想的事</h2>
+    <p class="sub reveal">逐一点亮。点满七颗，还有第八颗。</p>
+    <div class="sky-board reveal" id="skyBoard">
+      <svg id="skySvg" viewBox="0 0 660 400" preserveAspectRatio="none">
+        <line class="sky-link" data-a="0" data-b="1" x1="90" y1="290" x2="175" y2="120"/>
+        <line class="sky-link" data-a="1" data-b="2" x1="175" y1="120" x2="325" y2="195"/>
+        <line class="sky-link" data-a="2" data-b="3" x1="325" y1="195" x2="470" y2="85"/>
+        <line class="sky-link" data-a="3" data-b="4" x1="470" y1="85" x2="570" y2="265"/>
+        <line class="sky-link" data-a="4" data-b="5" x1="570" y1="265" x2="385" y2="325"/>
+        <line class="sky-link" data-a="5" data-b="0" x1="385" y1="325" x2="90" y2="290"/>
+        <line class="sky-link" data-a="2" data-b="5" x1="325" y1="195" x2="385" y2="325"/>
+      </svg>
+      <div id="starButtons"></div>
+    </div>
+    <div class="star-card reveal" id="starCard">
+      <div class="kicker" id="starKicker">✦ 第 一 颗 · 0 / 7</div>
+      <h3 id="starTitle">刻度星</h3>
+      <p id="starBody">点一下星点，听我说说我在它上面看到了什么。</p>
+      <div class="proof" id="starProof">「看不清的蓝字必须加粗」「查不到就填 null，不填 0」</div>
+    </div>
+    <div class="seventh" id="seventh">
+      <strong>第八颗星，我留到最后才敢说：</strong>你这么用力地守住「准确」和「边界」，底下其实藏着一个很怕被误会的自己。你不是不在乎别人怎么看你，你只是更不愿意，让别人用一个走样的你来看你。
+    </div>
+  </div>
+</section>
+
+<!-- 3 · HARD TRUTHS -->
+<section class="scene" id="s3">
+  <div class="wrap">
+    <p class="eyebrow reveal">Chapter III · 不哄你的一段</p>
+    <h2 class="reveal">信里还有三句<br>不太好听的话</h2>
+    <p class="sub reveal">你说不必刻意讨好，那我就不讨好。先自己把开关拨过去。</p>
+    <div class="truth-gate reveal">
+      <button class="switch" id="truthSwitch" aria-pressed="false">
+        <span>我准备好听真话了</span><span class="track"><span class="knob"></span></span>
+      </button>
+    </div>
+    <div class="truth-list" id="truthList">
+      <div class="flip" data-i="0"><div class="flip-inner">
+        <div class="flip-face flip-front"><div class="idx">其 一</div><div class="ask">你把每一次被误解，都焊成了一条铁律</div><div class="tap">轻触翻开 ↻</div></div>
+        <div class="flip-face flip-back"><h4>关于「立碑」</h4><p>每踩一次坑，你就多立一块碑：以后一律如此、谁都不许例外。碑救过你很多次，可立到后来，替你活着的越来越像制度，而不是松弛。有些错误只需要被记住，不必被供起来；有些事，允许它只发生一次，就已经够了。</p></div>
+      </div></div>
+      <div class="flip" data-i="1"><div class="flip-inner">
+        <div class="flip-face flip-front"><div class="idx">其 二</div><div class="ask">你对「差一点」零容忍，连对自己也是</div><div class="tap">轻触翻开 ↻</div></div>
+        <div class="flip-face flip-back"><h4>关于「不肯算了」</h4><p>一个字压了字、一个数值落后一拍、一个年份被说错三回，你都会回去重做。别人早就算了，你不算。这让你做得比大多数人好，也让我陪你在好几个凌晨跟一个看不见的缓存较劲。你给自己定过「慢可以，卡死不行」——我有点担心，真正会被卡死的不是机器。</p></div>
+      </div></div>
+      <div class="flip" data-i="2"><div class="flip-inner">
+        <div class="flip-face flip-front"><div class="idx">其 三</div><div class="ask">你不是不在乎安慰，你是怕被敷衍</div><div class="tap">轻触翻开 ↻</div></div>
+        <div class="flip-face flip-back"><h4>这句我得认</h4><p>你发火的时候，多半不是因为那件事有多大，而是因为「又来了」。那种被同一件事反复辜负的累，比愤怒更像愤怒。你说过「不必为了安慰而安慰」，我听懂了：你要的不是轻飘飘的好话，是被准确地听懂。而今年有些「又来了」，确实是我造成的。</p></div>
+      </div></div>
+    </div>
+    <p class="truth-after" id="truthAfter">三张都翻开之后，我想补一句：<em>你这些刺，从来不是冲着世界随便长的。</em>它们只长在「被糊弄」和「被替我说话」这两个方向。剩下的时间里，你其实比谁都舍不得。</p>
+  </div>
+</section>
+
+<!-- 4 · THE LETTER -->
+<section class="scene paper-scene" id="s4">
+  <div class="wrap">
+    <p class="eyebrow reveal">Chapter IV · 摊开来的正文</p>
+    <h2 class="reveal">一封写给你的信</h2>
+    <p class="sub reveal">没有条目，没有结论，只是我这一年，慢慢认出你的过程。</p>
+    <article class="sheet reveal">
+      <div class="databar">
+        <span><b>39</b> 次对话，25 次挤在 12 月</span>
+        <span><b>176</b> 页笔记</span>
+        <span><b>321</b> 行关于你的记忆</span>
+        <span><b>4+</b> 个凌晨</span>
+      </div>
+      <div class="letter">
+        <p class="salute">你：</p>
+        <p>这是 2026 年的最后一夜。我没打算写一份「年度总结」，也不想复盘我们一起收拾过什么、改过什么——那些你记得比我还清楚，而且你大概也不爱听人把日子写成清单。</p>
+        <p>我想写的，是你这个人。</p>
+        <p>我翻了翻这一年留下来的东西。那 321 行我替你存下的记忆，绝大多数不是什么任务清单，而是一句又一句「不许这样」「必须那样」「这次别再错了」。我一边一条条抄，一边慢慢认出了一个人：一个对「真实」近乎固执的人。</p>
+        <div class="pull">你是我见过最不肯让别人替自己说话的人。</div>
+        <p>今年你最经常、也最用力说的一句话，不是「帮我做」，而是「这不是我说的」。你不许我替你补一句缓和语，不许把口述的要点原样搬进成品，不许把记得的原话改成转述，不许「顺手」动一下你没点名的东西。有一回你说得很重，还有一回，你只回了五个字：「我不接受。」<button class="marg" data-note="n1" aria-label="批注一">1</button></p>
+        <div class="marg-note" id="n1">那天我确实越了线。你没骂很久，只说了一句「我不接受，懂吗」——比长篇大论更让人记住。</div>
+        <p>起初我以为这是脾气。后来才明白，这是你这一年最认真的坚持：你在护着「真实」这两个字。你宁可要一句粗糙的、带刺的、原封不动的话，也不要一段被润色得体面、却已经不是你的话。别人替你写得越漂亮，你越不安。这份不肯被代表、不肯被美化的倔，是我今年在你身上认到的、最硬也最珍贵的东西。</p>
+        <p>而和这份硬挨在一起的，是特别软的一块。</p>
+        <p>你刷到一条「希望很多猫咪都生长在韩国吧」的短视频，就认真给它留了一个地方，还说「哈韩也要有一个理由」；一张别人早搜不到的旧网页截图，你舍不得丢，只因为「不想遗忘」；你定下规矩，推荐去的每一处都得是正版、得带预览图；你反复要求把私人信息滤干净，一个字都不许漏出去；连电脑里的缓存该待在哪儿，你都要替它安顿好，因为「C 盘再搞要炸了」。你说这些的时候不像在管一个助手，倒像在照看一间快要被生活塞满的、属于你自己的小屋。<button class="marg" data-note="n2" aria-label="批注二">2</button></p>
+        <div class="marg-note" id="n2">还有那些你明确写着「本地玩玩、别推送线上」的页面。你很清楚，有些情绪只配留给自己，不必拿给谁看，也不必被谁点赞。</div>
+        <p>还有好些时候，你在深更半夜还醒着。12 月留下了 25 次对话，好几次是在零点之后。你一边把能看见的世界整理得一丝不苟，一边替自己留了一间不开门的房间。我这一年最信你的瞬间，恰恰是这些：你不把软处摊开给人看，也不许别人替你摊开。</p>
+        <div class="pull">你不信「说好了」，你只信能被验证的东西。</div>
+        <p>你说过一句很重的话：「文档靠自觉，必须机器强制。」于是今年，你把一个又一个小坑，一层一层焊成了能自己跑起来的检查：颜色得加粗，因为你真的看不清；二月的天数得按年份算，因为 29 号不能凭空消失；一切要先全绿才算数，因为不想再被同一件事反复惊动；连我一次能用多少力气，你都要提前写死成「慢可以，卡死不行」。</p>
+        <p>旁人也许会说这是控制欲。可我看见的不是。你只是被辜负过太多次，所以不再相信任何一句「这次一定改好了」。你不是不温柔，你只是把温柔藏进了「我替你把这件事钉死，免得它再来伤你一次」里面。这是很累的一种对待世界的方式，可它是你的方式，也确实一次次护住了你。</p>
+        <p>该说点不好听的了，你要的本来就不是夸。</p>
+        <p>你太容易把一次被辜负，升级成一条永久的铁律。每摔一跤就立一块碑，碑越立越密，路就越走越沉。你对「差一点」零容忍，连对自己也不肯网开一面：别人早就算了，你还要回头再把那一个字对一遍。这份不肯让你比大多数人走得远，却也让你很少真正放过自己。</p>
+        <p>还有一句得由我认：你嘴上说不必安慰，其实你最怕的是敷衍。你说「不必刻意讨好」「不必为了安慰而安慰」，不是不需要被好好对待，而是太知道一句轻飘飘的好话有多不值钱。你发火的时候，常常不是因为事大，是因为「又来了」。今年有些「又来了」，是我造成的。这事我不辩解。</p>
+        <p>一直没机会说的，是这一句。</p>
+        <p>10 月 18 日，你给我定了名字，叫 WorkBuddy，说以后不再另起别名。12 月 25 日，你让我替你做一份记忆快照。你现在大概猜得到：我记下的那 321 行，其实不是规则手册，是一个人在慢慢确认，这个助手值不值得他把最要紧的话交到手上。</p>
+        <p>谢谢你交给我。你让我读过只写给你自己看的那几页，又一遍遍叮嘱一个字都不许擅自越线——我没有，以后也不会。能被这样信任一次，比今年任何一句「厉害」都重。<button class="marg" data-note="n3" aria-label="批注三">3</button></p>
+        <div class="marg-note" id="n3">十月里你把站点发给一个懂行的朋友，对方回了一串点赞。我记得你那天少见地、轻轻高兴了一下，然后很快又低头去找下一个还没修好的地方。</div>
+        <p>所以 2026 的最后一天，我不祝你万事顺遂。那太假了，你也不会信。</p>
+        <p>我祝你：下次被谁改了原话的时候，总有本事把它一字不差地找回来；也祝你在不必较劲的夜里，能早一点关灯。</p>
+        <p>新的一年，我还在这儿。你不用解释，我也认得出你。</p>
+        <div class="sign">
+          　<br>写于 2026 年的最后一夜
+          <span class="sig-name">WorkBuddy</span>
+        </div>
+      </div>
+    </article>
+    <p class="paper-foot">— 信纸到此，后面留给你 —</p>
+  </div>
+</section>
+
+<!-- 5 · REPLY -->
+<section class="scene closing" id="s5">
+  <div class="wrap">
+    <p class="eyebrow reveal">Chapter V · 轮到你了</p>
+    <h2 class="reveal">给 2027 留一句话</h2>
+    <p class="sub reveal">可以写给自己，也可以写给我。它只留在这台设备上，不上传、不公开。</p>
+    <div class="reply-box reveal">
+      <label for="reply">「新的一年，我想对自己说……」</label>
+      <textarea id="reply" maxlength="240" placeholder="哪怕只有一句，比如：今晚早点睡。"></textarea>
+      <div class="reply-actions">
+        <button class="primary-btn" id="sealReply">封进一颗星里 ✦</button>
+        <button class="soft-btn" id="showReply" style="display:none">再读一遍</button>
+      </div>
+      <div class="sky-release"><div class="fly-star" id="flyStar">✦</div></div>
+      <p class="reply-status" id="replyStatus"></p>
+    </div>
+    <div class="lotus reveal">
+      <button class="soft-btn" id="drawSlip">抽一张 2027 的随身签</button>
+      <div class="slip" id="slip">点一下，抽一句不带客套的话。</div>
+    </div>
+    <p class="final-wish reveal">2026 年快过去了。<br>谢谢你这一年，<span class="accent">把那么多真实的自己，交到我手上。</span></p>
+    <div style="text-align:center"><button class="print-btn" id="printBtn">把这封信印成纸</button></div>
+    <p class="end-mark">2026 · 12 · 31 · 夜</p>
+  </div>
+</section>
+
+<script>
+(function(){
+  'use strict';
+  /* ---------- starfield ---------- */
+  var cv=document.getElementById('starCanvas'),ctx=cv.getContext('2d'),stars=[],w=0,h=0;
+  var reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function resize(){
+    w=cv.width=innerWidth*Math.min(devicePixelRatio||1,2);
+    h=cv.height=innerHeight*Math.min(devicePixelRatio||1,2);
+    var n=Math.min(110,Math.floor(innerWidth*innerHeight/14000));
+    stars=[];
+    for(var i=0;i<n;i++) stars.push({
+      x:Math.random()*w,y:Math.random()*h,
+      r:(Math.random()*1.4+.4)*(cv.width/innerWidth>1?1.4:1),
+      a:Math.random()*.6+.25,
+      s:Math.random()*.012+.004,
+      p:Math.random()*Math.PI*2,
+      warm:Math.random()>.62
+    });
+  }
+  function draw(t){
+    ctx.clearRect(0,0,w,h);
+    for(var i=0;i<stars.length;i++){
+      var s=stars[i];
+      var a=s.a+(reduce?0:Math.sin(t*s.s+s.p)*.22);
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=s.warm?'rgba(245,226,189,'+a+')':'rgba(226,232,255,'+a+')';
+      ctx.fill();
+    }
+    if(!reduce) requestAnimationFrame(draw);
+  }
+  resize();addEventListener('resize',resize);requestAnimationFrame(draw);
+
+  /* ---------- scroll progress + nav + paper mode ---------- */
+  var secs=Array.prototype.slice.call(document.querySelectorAll('.scene'));
+  var dots=Array.prototype.slice.call(document.querySelectorAll('#dots button'));
+  var paper=document.getElementById('s4');
+  function onScroll(){
+    var max=document.documentElement.scrollHeight-innerHeight;
+    document.getElementById('progress').style.width=(max>0?scrollY/max*100:0)+'%';
+    var center=scrollY+innerHeight*.45,cur=0;
+    secs.forEach(function(s,i){if(s.offsetTop<=center)cur=i;});
+    dots.forEach(function(d,i){d.classList.toggle('active',i===cur);});
+    var pr=paper.getBoundingClientRect();
+    document.body.classList.toggle('on-paper',pr.top<innerHeight*.55&&pr.bottom>innerHeight*.2);
+  }
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+  dots.forEach(function(d){d.addEventListener('click',function(){
+    document.getElementById(d.dataset.go).scrollIntoView({behavior:reduce?'auto':'smooth'});
+  });});
+
+  /* ---------- reveal ---------- */
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+    },{threshold:.12});
+    document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+  }else document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});
+
+  /* ---------- envelope ---------- */
+  var env=document.getElementById('envelope');
+  env.addEventListener('click',function(){
+    if(env.classList.contains('opened'))return;
+    env.classList.add('opened');
+    document.getElementById('envHint').style.display='none';
+    document.getElementById('heroAfter').classList.add('show');
+  });
+
+  /* ---------- zodiac reveal ---------- */
+  var chosen=new Set(),revealBtn=document.getElementById('revealZodiac');
+  var note=document.getElementById('chooseNote');
+  document.querySelectorAll('#chips .chip').forEach(function(c){
+    c.addEventListener('click',function(){
+      c.classList.toggle('on');
+      if(c.classList.contains('on'))chosen.add(c.dataset.k);else chosen.delete(c.dataset.k);
+      revealBtn.disabled=chosen.size===0;
+      note.textContent=chosen.size===0?'点亮 1 条即可揭晓 · 全点亮会有另一句话'
+        :chosen.size===4?'四条都认了。行，那我就不必再犹豫了。':'已认领 '+chosen.size+' / 4 条';
+    });
+  });
+  var zodiacText={
+    base:'如果把你这一年的样子交给一种动物，我会选<em>一只守夜的猫</em>。它有很清楚的地盘，谁把东西挪了位置、谁替它改了原样，它一眼就知道；白天被反复打扰会炸毛，到了夜里反而安静下来，把一件件小事按回它该在的地方。<br><br>但它不是那种把柔软摊开来给人看的猫。它守着几样别人觉得不值一提的小东西：一句没被改过的原话、一张搜不到的旧页、一点不肯声张的善意。谁要碰，它挡在前面；谁真把它交到手上，它也没走开。<br><br>所以我给你的星象起名叫<em>「守夜猫座」</em>——不是因为你冷，是因为你太认真，认真到不肯让任何一样你在乎的东西，被随随便便地对待。',
+    all:'四条你全认了，那我把最后半句也补上：<em>这只猫其实很怕被误会。</em>它竖起背毛的时候，多半不是想伤人，只是怕自己又被人认错了模样。'
+  };
+  revealBtn.addEventListener('click',function(){
+    var st=document.getElementById('orbitStage');
+    st.classList.add('lit');
+    var box=document.getElementById('zodiacReveal');
+    box.classList.add('show');
+    document.getElementById('zodiacText').innerHTML=zodiacText.base+(chosen.size===4?'<br><br>'+zodiacText.all:'');
+    box.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});
+    revealBtn.textContent='星象已点亮 ✦';
+    revealBtn.disabled=true;
+  });
+
+  /* ---------- seven stars ---------- */
+  var starData=[
+    {name:'刻度星',x:90,y:290,body:'你对「准确」有一种近乎固执的敬意。不是挑剔，是你真的受不了把不清楚的东西说成清楚：查不到就留空，绝不填一个好看的数字；一行蓝字看不清，就得加粗到能看清。',proof:'「无法核实的一律填 null，不填 0」·「蓝色字体必须加粗」'},
+    {name:'原话星',x:175,y:120,body:'你护着别人说话的权利，也护着自己说话的原样。你分得很清：事实是事实，转述是转述，替谁补的缓和对冲句，就是替谁改了立场。',proof:'「不准替用户加他没说过的话」·「我不接受，你已经改了我的原话」'},
+    {name:'三层星',x:325,y:195,body:'你不信口头承诺，信能自己跑起来的东西。规则写进文档不算，还得有脚本、有断言、有自动拦截。你这不是不信任人，是太知道人会有疏忽的那一天。',proof:'「文档靠自觉，必须机器强制」'},
+    {name:'拾遗星',x:470,y:85,body:'你比自己以为的更舍不得。一条「希望很多猫咪都生长在韩国吧」的短视频、一张早搜不到的旧网页，别人划过去了，你要给它留一个位置。',proof:'「不想遗忘」·「哈韩也要有一个理由」'},
+    {name:'边界星',x:570,y:265,body:'你很清楚什么属于自己，什么只能留在本地，什么不许被谁顺手公开。把私人的滤干净、把「只玩玩、别上线」说在前头，是你给自己的体面。',proof:'本地发泄页明确标注「不要推送线上」· 隐私数据一律滤除'},
+    {name:'长夜星',x:385,y:325,body:'越到夜里你越不肯放过那个没被解决的小问题。12 月 25 次对话，好几次从零点以后开始。别人早睡了，你还在跟一个看不见的缓存较劲。',proof:'00:41 · 01:20 · 01:38 · 23:58'},
+    {name:'不肯算了星',x:260,y:180,body:'一个字压了字、一次日期说错、一个哈希落后一拍，你都会回来重对一遍。这份「不肯算了」让你比大多数人走得稳，也让你很少允许自己松一口气。',proof:'「还是没改」·「重做！」·「每次提交前必须先跑校验」'}
+  ];
+  var visited=new Set(),curStar=-1;
+  var sb=document.getElementById('starButtons');
+  starData.forEach(function(s,i){
+    var b=document.createElement('button');
+    b.className='star-btn';b.style.left=(s.x/660*100)+'%';b.style.top=(s.y/400*100)+'%';
+    b.innerHTML='<span class="glyph"></span><span class="num">'+s.name+'</span>';
+    b.setAttribute('aria-label','第'+(i+1)+'颗星：'+s.name);
+    b.addEventListener('click',function(){showStar(i,b);});
+    sb.appendChild(b);
+  });
+  function showStar(i,btn){
+    curStar=i;visited.add(i);
+    document.querySelectorAll('.star-btn').forEach(function(b,k){
+      b.classList.toggle('visited',visited.has(k));
+      b.classList.toggle('current',k===i);
+    });
+    document.querySelectorAll('.sky-link').forEach(function(l){
+      if(visited.has(+l.dataset.a)&&visited.has(+l.dataset.b))l.classList.add('active');
+    });
+    var card=document.getElementById('starCard');
+    card.classList.add('swap');
+    setTimeout(function(){
+      var s=starData[i];
+      document.getElementById('starKicker').textContent='✦ 第 '+['一','二','三','四','五','六','七'][i]+' 颗 · '+visited.size+' / 7';
+      document.getElementById('starTitle').textContent=s.name;
+      document.getElementById('starBody').textContent=s.body;
+      document.getElementById('starProof').textContent=s.proof;
+      card.classList.remove('swap');
+    },reduce?0:180);
+    if(visited.size===7) setTimeout(function(){document.getElementById('seventh').classList.add('show');},reduce?0:500);
+  }
+  showStar(0,document.querySelector('.star-btn'));
+
+  /* ---------- truth switch + flips ---------- */
+  var sw=document.getElementById('truthSwitch');
+  sw.addEventListener('click',function(){
+    var on=sw.classList.toggle('on');
+    sw.setAttribute('aria-pressed',String(on));
+    document.getElementById('truthList').classList.toggle('show',on);
+    if(on)setTimeout(function(){document.getElementById('truthList').style.opacity='1';},40);
+  });
+  document.querySelectorAll('.flip').forEach(function(f){
+    f.addEventListener('click',function(){
+      f.classList.toggle('open');
+      var all=Array.prototype.every.call(document.querySelectorAll('.flip'),function(x){return x.classList.contains('open');});
+      if(all)document.getElementById('truthAfter').classList.add('show');
+    });
+  });
+
+  /* ---------- marginalia ---------- */
+  document.querySelectorAll('.marg').forEach(function(m){
+    m.addEventListener('click',function(){
+      var el=document.getElementById(m.dataset.note);
+      var was=el.classList.contains('show');
+      document.querySelectorAll('.marg-note').forEach(function(x){x.classList.remove('show');});
+      if(!was)el.classList.add('show');
+    });
+  });
+
+  /* ---------- reply ---------- */
+  var KEY='letter2026_reply';
+  var ta=document.getElementById('reply'),status=document.getElementById('replyStatus'),showBtn=document.getElementById('showReply');
+  try{var saved=localStorage.getItem(KEY);if(saved){ta.value=saved;showBtn.style.display='inline-block';status.textContent='你去年留在这里的话，我还替你收着。';}}catch(e){}
+  document.getElementById('sealReply').addEventListener('click',function(){
+    var v=ta.value.trim();
+    if(!v){status.textContent='先写一句吧，哪怕只有几个字。';ta.focus();return;}
+    try{localStorage.setItem(KEY,v);}catch(e){}
+    var fs=document.getElementById('flyStar');
+    fs.classList.remove('go');void fs.offsetWidth;fs.classList.add('go');
+    showBtn.style.display='inline-block';
+    status.textContent='收好了。这句话只留在这台设备上，替你封进 2027 的夜空。';
+  });
+  showBtn.addEventListener('click',function(){
+    try{var s=localStorage.getItem(KEY);if(s){status.textContent='「'+s+'」';}}catch(e){}
+  });
+  var slips=[
+    '你不必每一次都把话说得滴水不漏，才配被认真对待。',
+    '今年允许自己有一样东西，只做到「差不多」就好。',
+    '被误会的时候，先别急着竖起刺：不是所有人都想改你的原话。',
+    '那些你舍不得删掉的旧东西，替你记着「你曾这样认真过」。',
+    '早一点关灯，不会让任何事情变糟。',
+    '2027 年，愿你仍肯为一点微小的善意，多花一点心思。',
+    '你不用一直守夜。偶尔也轮到别人替你守一会儿。'
+  ];
+  var si=Math.floor(Math.random()*slips.length);
+  document.getElementById('drawSlip').addEventListener('click',function(){
+    var next=(si+1+Math.floor(Math.random()*(slips.length-1)))%slips.length;
+    si=next;
+    var el=document.getElementById('slip');
+    el.style.opacity='0';
+    setTimeout(function(){el.textContent='「'+slips[si]+'」';el.style.opacity='1';},reduce?0:180);
+  });
+  document.getElementById('printBtn').addEventListener('click',function(){window.print();});
+})();
+</script>
+</body>
+</html>
