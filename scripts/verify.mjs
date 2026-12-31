@@ -3,7 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-const html = readFileSync(root + 'to-you-2026.html', 'utf8');
+const html = readFileSync(root + 'index.html', 'utf8');
 const readme = readFileSync(root + 'README.md', 'utf8');
 const errs = [];
 const ok = (cond, msg) => { if (!cond) errs.push(msg); };

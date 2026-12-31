@@ -5,7 +5,7 @@
 ## 打开
 
 - 在线：https://dujeongil-galaxy.github.io/workbuddy-to-you-2026/
-- 本地：直接双击 `to-you-2026.html`，无需构建、无需联网。
+- 本地：直接双击 `index.html`，无需构建、无需联网。
 
 ## 里面有什么
 
