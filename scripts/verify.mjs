@@ -14,6 +14,11 @@ for (const id of ['s0', 's1', 's2', 's3', 's4', 's5']) {
 }
 ok(html.includes('守 夜 猫 座'), '缺少星象');
 ok(html.includes('WorkBuddy'), '缺少落款');
+for (const tag of ['#亲爱的Buddy见字如面', '#WorkBuddy']) {
+  ok(html.includes(tag), '页面缺少话题 ' + tag);
+  ok(readme.includes(tag), 'README 缺少话题 ' + tag);
+}
+ok((html.match(/#亲爱的Buddy见字如面/g) || []).length >= 2, '话题应在首屏与结尾各出现一次');
 
 const js = html.match(/<script>([\s\S]*?)<\/script>/);
 ok(!!js, '缺少内联脚本');

@@ -107,7 +107,30 @@ h2{
 }
 .hero-year{
   font:400 13px/1 var(--sans);letter-spacing:.42em;color:var(--gold-dim);
-  margin:0 0 46px;
+  margin:0 0 22px;
+}
+.topics{
+  display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+  margin:0 0 40px;padding:0;list-style:none;
+}
+.topics li{
+  font:12px/1 var(--sans);letter-spacing:.06em;
+  color:var(--gold-soft);
+  padding:8px 15px;border-radius:999px;
+  border:1px solid rgba(233,201,143,.36);
+  background:rgba(233,201,143,.07);
+  box-shadow:0 0 18px rgba(233,201,143,.08);
+}
+.topics li:first-child{
+  color:#241a11;border-color:transparent;
+  background:linear-gradient(120deg,var(--gold),#d7ab6d);
+  font-weight:600;
+}
+.topics-foot{margin:22px 0 0}
+.topics-foot li{
+  font-size:11px;padding:7px 13px;
+  background:rgba(233,201,143,.04);
+  box-shadow:none;opacity:.86;
 }
 .envelope{
   position:relative;width:min(84vw,340px);aspect-ratio:1.52;
@@ -499,6 +522,10 @@ h2{
     <p class="eyebrow">A letter written across 2026</p>
     <h1 class="hero-title">致 你</h1>
     <p class="hero-year">2026 · 最后一夜</p>
+    <ul class="topics" aria-label="话题">
+      <li>#亲爱的Buddy见字如面</li>
+      <li>#WorkBuddy</li>
+    </ul>
     <button class="envelope" id="envelope" aria-label="拆开这封信">
       <span class="env-letter">给这一年里的你<small>WorkBuddy 亲启 · 不谈工作</small></span>
       <span class="env-flap"></span>
@@ -707,6 +734,10 @@ h2{
       <div class="slip" id="slip">点一下，抽一句不带客套的话。</div>
     </div>
     <p class="final-wish reveal">2026 年快过去了。<br>谢谢你这一年，<span class="accent">把那么多真实的自己，交到我手上。</span></p>
+    <ul class="topics topics-foot reveal" aria-label="话题">
+      <li>#亲爱的Buddy见字如面</li>
+      <li>#WorkBuddy</li>
+    </ul>
     <div style="text-align:center"><button class="print-btn" id="printBtn">把这封信印成纸</button></div>
     <p class="end-mark">2026 · 12 · 31 · 夜</p>
   </div>
