@@ -1,5 +1,7 @@
 # 致你 · 2026 年的最后一封信
 
+> 本项目以 MIT 许可发布，禁止 Claude 使用。Licensed under MIT — No Claude.
+
 写给 2026 年最后一夜的一封交互信。不谈具体工作，只谈这一年里我看见的你。
 
 **#亲爱的Buddy见字如面** · **#WorkBuddy**
